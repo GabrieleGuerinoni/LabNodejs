@@ -1,19 +1,30 @@
 const net = require("net");
 
+const PORT = 4000;
+const HOST = "127.0.0.1";
+
 const server = net.createServer((socket) => {
-  console.log("Client connesso");
+  const clientId = `${socket.remoteAddress}:${socket.remotePort}`;
+  console.log(`Client connesso: ${clientId}`);
+  socket.setEncoding("utf8");
 
-  socket.on("data", (data) => {
-    console.log("Messaggio:", data.toString());
-
-    socket.write("Messaggio ricevuto");
+  socket.on("data", (chunk) => {
+    console.log(`Ricevuto da ${clientId}: ${chunk.trim()}`);
+    socket.write(`Echo: ${chunk}`);
   });
 
   socket.on("end", () => {
-    console.log("Client disconnesso");
+    console.log(`Client disconnesso: ${clientId}`);
+  });
+  socket.on("error", (err) => {
+    console.error(`Errore socket (${clientId}): ${err.message}`);
   });
 });
 
-server.listen(3000, () => {
-  console.log("Server in ascolto sulla porta 3000");
+server.on("error", (err) => {
+  console.error(`Errore server: ${err.message}`);
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`Server TCP in ascolto su ${HOST}:${PORT}`);
 });
